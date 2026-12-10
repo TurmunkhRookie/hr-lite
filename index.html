@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HackerRank Lite — Practice & Custom Workspace</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c222b; --border: #2b333e;
+    --text: #e6edf3; --muted: #8b949e; --accent: #2ec866; --danger: #f85149; --warn: #d29922;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-size: 13px;
+  }
+  body.theme-oled { --bg: #000000; --panel: #0a0c10; --panel2: #12151c; --border: #1f242d; }
+  body.theme-light { --bg: #f3f7f7; --panel: #ffffff; --panel2: #f8fafc; --border: #d8dee4; --text: #0e141e; --muted: #576871; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  button, select, input, textarea { font-family: inherit; color: var(--text); }
+  button { background: var(--accent); color: #08120c; border: none; border-radius: 5px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  button:hover { filter: brightness(1.08); }
+  button.sec { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  button.sec:hover { border-color: var(--accent); }
+  button.danger { background: #5a1818; color: #ffd0ce; }
+  button.sm { padding: 3px 8px; font-size: 11px; }
+  input, select, textarea { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font-size: 12px; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+  /* Top Bar */
+  .nav { height: 42px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 10px; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: 0.2px; cursor: pointer; }
+  .brand-mark { width: 20px; height: 20px; border-radius: 4px; background: var(--accent); color: #08120c; display: grid; place-items: center; font-weight: 900; font-size: 12px; }
+  .routes { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
+  .pill { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 4px 9px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .pill:hover { color: var(--text); background: var(--panel2); }
+  .pill.active { color: var(--accent); border-color: var(--accent); background: rgba(46,200,102,0.1); }
+  .nav-right { display: flex; align-items: center; gap: 6px; }
+  .timer-chip { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 3px 7px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+
+  /* Main Views */
+  .view { flex: 1; display: none; overflow: hidden; }
+  .view.active { display: flex; }
+
+  /* Practice Split Layout */
+  .split { width: 100%; height: 100%; display: grid; grid-template-columns: 42% 58%; }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } }
+  .pane { display: flex; flex-direction: column; overflow: hidden; }
+  .pane-left { border-right: 1px solid var(--border); background: var(--panel); }
+  .pane-head { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--panel2); }
+  .pane-body { flex: 1; overflow-y: auto; padding: 14px; }
+  .badge { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+  .b-easy { background: rgba(46,200,102,0.18); color: #2ec866; }
+  .b-med { background: rgba(210,153,34,0.2); color: #e3b341; }
+  .b-hard { background: rgba(248,81,73,0.2); color: #f85149; }
+  .prob-title { margin: 0 0 6px; font-size: 17px; }
+  .prob-text { white-space: pre-wrap; color: var(--text); line-height: 1.55; margin-bottom: 12px; }
+  .io-card { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
+  .io-card-h { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  pre { margin: 0; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+
+  /* Editor & Console */
+  .editor-wrap { flex: 1; display: flex; overflow: hidden; background: var(--bg); }
+  .gutter { width: 38px; padding: 10px 6px 10px 0; text-align: right; font: var(--font-size)/1.5 var(--mono); color: var(--muted); background: var(--panel); border-right: 1px solid var(--border); user-select: none; overflow: hidden; }
+  #codeEditor { flex: 1; border: none; border-radius: 0; resize: none; padding: 10px 12px; font: var(--font-size)/1.5 var(--mono); tab-size: 2; white-space: pre; overflow: auto; background: var(--bg); }
+  .console { height: 185px; border-top: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; flex-shrink: 0; }
+  .console-head { padding: 6px 10px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel2); }
+  .console-body { flex: 1; overflow-y: auto; padding: 8px 12px; font-family: var(--mono); font-size: 12px; }
+  .tc-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-radius: 5px; margin-bottom: 5px; background: var(--bg); border-left: 3px solid var(--muted); }
+  .tc-pass { border-left-color: var(--accent); }
+  .tc-fail { border-left-color: var(--danger); }
+
+  /* Builder View */
+  .builder { width: 100%; max-width: 980px; margin: 0 auto; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .subtabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  label.lbl { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .item-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+  .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+  .list-item:hover, .list-item.sel { border-color: var(--accent); }
+
+  /* Custom Route Mount */
+  #customMount { width: 100%; height: 100%; overflow: auto; }
+
+  /* Quick Jump Modal (Ctrl+K) */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; z-index: 999; }
+  .modal-bg.open { display: flex; }
+  .modal { width: 92%; max-width: 440px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
+  .modal input { width: 100%; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 11px 14px; font-size: 13px; }
+  .modal-list { max-height: 260px; overflow-y: auto; padding: 6px; }
+  .modal-opt { padding: 8px 10px; border-radius: 5px; cursor: pointer; display: flex; justify-content: space-between; font-size: 12px; }
+  .modal-opt:hover { background: var(--panel2); color: var(--accent); }
+</style>
+<style id="userCustomCss"></style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="brand" onclick="goRoute('practice')">
+    <span class="brand-mark">H</span>
+    <span id="brandTitle">HackerRank Lite</span>
+  </div>
+  <div class="routes" id="navRoutes"></div>
+  <div class="nav-right">
+    <span class="timer-chip" id="timerChip" title="Click to start/pause, double-click to reset">00:00</span>
+    <button class="sec sm" onclick="openPalette()" title="Quick Jump (Ctrl+K)">⌘K</button>
+    <button class="sec sm" onclick="goRoute('builder')" title="Customize Features & URLs (Alt+E)">⚙️ Edit</button>
+  </div>
+</header>
+
+<!-- VIEW 1: PRACTICE ARENA (#practice) -->
+<main class="view" id="view-practice">
+  <div class="split">
+    <section class="pane pane-left">
+      <div class="pane-head">
+        <select id="probSelect" style="flex:1; min-width:150px;"></select>
+        <button class="sec sm" onclick="goRoute('builder','challenges')">+ Problem</button>
+      </div>
+      <div class="pane-body" id="probBody"></div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head" style="justify-content:space-between;">
+        <div class="row">
+          <select id="langSelect">
+            <option value="javascript">JavaScript (Instant Offline)</option>
+            <option value="python">Python 3 (Online / Save)</option>
+            <option value="cpp">C++ 17 (Online / Save)</option>
+            <option value="java">Java (Online / Save)</option>
+          </select>
+          <button class="sec sm" onclick="insertTemplate()">Template</button>
+          <button class="sec sm" onclick="resetCode()">Reset</button>
+        </div>
+        <div class="row">
+          <button class="sec sm" onclick="runTests(false)" title="Ctrl+Enter">▶ Run Sample</button>
+          <button class="sm" onclick="runTests(true)">✔ Submit</button>
+        </div>
+      </div>
+
+      <div class="editor-wrap">
+        <div class="gutter" id="gutter">1</div>
+        <textarea id="codeEditor" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+
+      <div class="console">
+        <div class="console-head">
+          <div class="row">
+            <strong style="font-size:11px;">Output / Judge</strong>
+            <label style="font-size:11px; color:var(--muted); display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="useCustomIn" /> Custom Input
+            </label>
+          </div>
+          <span id="runMeta" style="font-size:11px; color:var(--muted);">Ready (Ctrl+Enter)</span>
+        </div>
+        <div class="console-body" id="consoleBody">
+          <div id="customInWrap" style="display:none; margin-bottom:8px;">
+            <textarea id="customInBox" rows="3" style="width:100%; font-family:var(--mono);" placeholder="Paste custom stdin here..."></textarea>
+          </div>
+          <div id="testResults" style="color:var(--muted);">Click <b>Run Sample</b> or press <b>Ctrl+Enter</b> to test your code.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- VIEW 2: LIVE CUSTOMIZER & ROUTE BUILDER (#builder) -->
+<main class="view" id="view-builder">
+  <div class="builder">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h2 style="margin:0; font-size:16px;">⚙️ Live Feature &amp; URL Route Editor</h2>
+        <div style="font-size:11px; color:var(--muted);">Change the URL hash (e.g. <code>#notes</code>, <code>#timer</code>, or any route you create) to morph the app instantly.</div>
+      </div>
+      <div class="row">
+        <button class="sec sm" onclick="exportAll()">⬇ Export JSON</button>
+        <button class="sec sm" onclick="importAll()">⬆ Import JSON</button>
+        <button class="sm" onclick="goRoute('practice')">← Back to Practice</button>
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="sec sm" id="btab-routes" onclick="showBuilderTab('routes')">🔀 Custom URL Routes</button>
+      <button class="sec sm" id="btab-challenges" onclick="showBuilderTab('challenges')">📘 Teacher Challenges</button>
+      <button class="sec sm" id="btab-tweaks" onclick="showBuilderTab('tweaks')">🎨 Theme &amp; Live CSS/JS</button>
+    </div>
+
+    <!-- SUBTAB A: CUSTOM URL ROUTES -->
+    <div id="bpanel-routes" class="grid2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>Your Custom #Hash Routes</strong>
+          <button class="sm" onclick="newRouteForm()">+ New Route</button>
+        </div>
+        <div class="item-list" id="routeList"></div>
+        <div style="font-size:11px; color:var(--muted);">Tip: Visit <code>#your-slug</code> in the address bar or click <b>Open</b> to launch it immediately.</div>
+      </div>
+      <div class="card">
+        <strong id="routeFormTitle">Edit Custom Route</strong>
+        <div class="grid2">
+          <div><label class="lbl">URL Hash Slug (without #)</label><input id="rSlug" placeholder="e.g. chill, game, calc" /></div>
+          <div><label class="lbl">Display Name</label><input id="rName" placeholder="e.g. Quick Notes" /></div>
+        </div>
+        <div>
+          <label class="lbl">Custom HTML (runs inside this #route)</label>
+          <textarea id="rHtml" rows="5" style="width:100%; font-family:var(--mono);" placeholder="<div>Your custom UI...</div>"></textarea>
+        </div>
+        <div>
+          <label class="lbl">Custom JS (runs when #route opens; `mount` is the container)</label>
+          <textarea id="rJs" rows="4" style="width:100%; font-family:var(--mono);" placeholder="mount.querySelector('button').onclick = () => ..."></textarea>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button onclick="saveRoute()">💾 Save Route</button>
+            <button class="sec" onclick="openEditingRoute()">↗ Open Route</button>
+          </div>
+          <button class="danger sm" onclick="deleteRoute()">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBTAB B: TEACHER CHALLENGES -->
+    <div id="bpanel-challenges" class="grid2" style="display:none;">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>Challenges (<span id="chalCount">0</span>)</strong>
+          <button class="sm" onclick="newChallengeForm()">+ Add Challenge</button>
+        </div>
+        <div class="item-list" id="chalList"></div>
+      </div>
+      <div class="card">
+        <strong id="chalFormTitle">Edit Challenge</strong>
+        <div class="grid2">
+          <div><label class="lbl">Title</label><input id="cTitle" placeholder="e.g. 1-1023: Sum of Array" /></div>
+          <div>
+            <label class="lbl">Difficulty &amp; Contest Tag</label>
+            <div class="row">
+              <select id="cDiff" style="width:95px;"><option>Easy</option><option>Medium</option><option>Hard</option></select>
+              <input id="cTag" style="flex:1;" placeholder="school20-m" />
+            </div>
+          </div>
+        </div>
+        <div><label class="lbl">Problem Statement</label><textarea id="cDesc" rows="4" style="width:100%;"></textarea></div>
+        <div class="grid2">
+          <div><label class="lbl">Sample Input</label><textarea id="cIn" rows="2" style="width:100%; font-family:var(--mono);"></textarea></div>
+          <div><label class="lbl">Expected Sample Output</label><textarea id="cOut" rows="2" style="width:100%; font-family:var(--mono);"></textarea></div>
+        </div>
+        <div>
+          <label class="lbl">Extra Test Cases (JSON array: [{"in":"...","out":"..."}])</label>
+          <textarea id="cTests" rows="2" style="width:100%; font-family:var(--mono);" placeholder='[{"in":"5\n1 2 3 4 5","out":"15"}]'></textarea>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <button onclick="saveChallenge()">💾 Save Challenge</button>
+          <button class="danger sm" onclick="deleteChallenge()">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBTAB C: THEME & LIVE CSS/JS -->
+    <div id="bpanel-tweaks" class="card" style="display:none;">
+      <div class="grid2">
+        <div>
+          <label class="lbl">Site Title</label>
+          <input id="tTitle" value="HackerRank Lite" />
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="lbl">Theme</label>
+            <select id="tTheme"><option value="dark">Dark (Default)</option><option value="oled">OLED Pure Black</option><option value="light">HackerRank Light</option></select>
+          </div>
+          <div>
+            <label class="lbl">Accent Color</label>
+            <input id="tAccent" type="color" value="#2ec866" style="height:31px; padding:2px;" />
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="tStealth" /> <b>Stealth Routes:</b> Hide custom #route buttons from top bar (URL bar &amp; Ctrl+K only)
+        </label>
+        <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="tTimer" checked /> Show Stopwatch in top bar
+        </label>
+      </div>
+      <div>
+        <label class="lbl">Global Custom CSS (applied live everywhere)</label>
+        <textarea id="tCss" rows="4" style="width:100%; font-family:var(--mono);" placeholder="/* e.g. #codeEditor { font-size: 15px; } */"></textarea>
+      </div>
+      <div>
+        <label class="lbl">Global Custom JS Startup Hook (optional — runs once on save/load)</label>
+        <textarea id="tJs" rows="3" style="width:100%; font-family:var(--mono);" placeholder="// e.g. console.log('Custom workspace ready');"></textarea>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <button onclick="saveTweaks()">💾 Save &amp; Apply Live</button>
+        <button class="danger sm" onclick="factoryReset()">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- VIEW 3: DYNAMIC CUSTOM ROUTE MOUNT (#anything-else) -->
+<main class="view" id="view-custom">
+  <div id="customMount"></div>
+</main>
+
+<!-- QUICK JUMP PALETTE (Ctrl+K) -->
+<div class="modal-bg" id="paletteBg" onclick="if(event.target===this)closePalette()">
+  <div class="modal">
+    <input id="paletteInput" placeholder="Jump to #route or challenge (type & press Enter)..." />
+    <div class="modal-list" id="paletteList"></div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = "hr_lite_v1";
+const mem = {};
+const loadStore = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch { return mem.data || null; } };
+const saveStore = d => { mem.data = d; try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch {} };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+const TEMPLATES = {
+  javascript: `// Write your solution in solve(input) and return the output string.\nfunction solve(input) {\n  const lines = input.trim().split(/\\s+/);\n  return lines.join(" ");\n}`,
+  python: `import sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data: return\n    print(" ".join(data))\n\nif __name__ == "__main__":\n    solve()`,
+  cpp: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    // Write your solution here\n    return 0;\n}`,
+  java: `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Write your solution here\n    }\n}`
+};
+
+const DEFAULT_STATE = {
+  prefs: { title: "HackerRank Lite", theme: "dark", accent: "#2ec866", stealth: false, showTimer: true, css: "", js: "" },
+  challenges: [
+    {
+      id: "1-1023", title: "1-1023: Sum of N Numbers", diff: "Easy", tag: "school20-m",
+      desc: "Given an integer N followed by N space-separated integers, output their total sum.\n\nConstraints:\n1 <= N <= 10^5",
+      sampleIn: "5\n10 20 30 40 50", sampleOut: "150",
+      tests: [{ in: "5\n10 20 30 40 50", out: "150" }, { in: "3\n-5 12 8", out: "15" }]
+    },
+    {
+      id: "two-sum", title: "Two Sum Indices", diff: "Medium", tag: "practice",
+      desc: "Line 1: N and Target.\nLine 2: N integers.\nPrint the 0-based indices i j of two numbers that add up to Target.",
+      sampleIn: "4 9\n2 7 11 15", sampleOut: "0 1",
+      tests: [{ in: "4 9\n2 7 11 15", out: "0 1" }, { in: "3 6\n3 2 4", out: "1 2" }]
+    }
+  ],
+  routes: [
+    {
+      slug: "notes", name: "📝 Quick Notes",
+      html: `<div style="max-width:720px;margin:20px auto;padding:16px;background:var(--panel);border:1px solid var(--border);border-radius:8px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <h3 style="margin:0;">📝 Persistent Scratchpad (#notes)</h3>
+    <span id="noteStatus" style="font-size:11px;color:var(--muted);">Auto-saved</span>
+  </div>
+  <textarea id="noteBox" rows="16" style="width:100%;font-family:var(--mono);" placeholder="Jot down formulas, contest notes, or links..."></textarea>
+</div>`,
+      js: `const box = mount.querySelector("#noteBox"), st = mount.querySelector("#noteStatus");
+box.value = localStorage.getItem("hr_lite_notes") || "";
+box.oninput = () => { localStorage.setItem("hr_lite_notes", box.value); st.textContent = "Saved " + new Date().toLocaleTimeString(); };`
+    },
+    {
+      slug: "timer", name: "⏱ Focus Timer",
+      html: `<div style="max-width:420px;margin:40px auto;padding:24px;text-align:center;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
+  <h3 style="margin:0 0 12px;">⏱ Pomodoro Focus (#timer)</h3>
+  <div id="pClock" style="font-size:52px;font-weight:800;font-family:var(--mono);color:var(--accent);margin:10px 0;">25:00</div>
+  <div style="display:flex;gap:8px;justify-content:center;">
+    <button id="pToggle">Start</button>
+    <button class="sec" id="pReset">Reset 25m</button>
+    <button class="sec" id="pBreak">Break 5m</button>
+  </div>
+</div>`,
+      js: `let sec = 1500, iv = null;
+const clk = mount.querySelector("#pClock"), btn = mount.querySelector("#pToggle");
+const draw = () => clk.textContent = String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+btn.onclick = () => { if(iv){clearInterval(iv);iv=null;btn.textContent="Start";} else {btn.textContent="Pause"; iv=setInterval(()=>{if(sec>0){sec--;draw();}else{clearInterval(iv);iv=null;btn.textContent="Done!";}},1000);} };
+mount.querySelector("#pReset").onclick = () => { clearInterval(iv); iv=null; sec=1500; btn.textContent="Start"; draw(); };
+mount.querySelector("#pBreak").onclick = () => { clearInterval(iv); iv=null; sec=300; btn.textContent="Start"; draw(); };`
+    }
+  ],
+  savedCode: {}
+};
+
+let state = loadStore() || structuredClone(DEFAULT_STATE);
+let currentProbId = state.challenges[0]?.id || "";
+let editRouteSlug = null, editChalId = null;
+
+// --- Elements ---
+const $ = id => document.getElementById(id);
+const codeEditor = $("codeEditor"), gutter = $("gutter"), langSelect = $("langSelect");
+
+// --- Apply Prefs & Live CSS ---
+function applyPrefs(runJs = false) {
+  const p = state.prefs;
+  document.body.className = p.theme === "oled" ? "theme-oled" : p.theme === "light" ? "theme-light" : "";
+  document.documentElement.style.setProperty("--accent", p.accent || "#2ec866");
+  $("brandTitle").textContent = p.title || "HackerRank Lite";
+  $("timerChip").style.display = p.showTimer ? "inline-block" : "none";
+  $("userCustomCss").textContent = p.css || "";
+  renderNav();
+  if (runJs && p.js?.trim()) { try { new Function("state", "goRoute", p.js)(state, goRoute); } catch (e) { console.error("Custom JS error:", e); } }
+}
+
+function renderNav() {
+  const cur = getHashRoute();
+  let html = `<button class="pill ${cur==="practice"?"active":""}" onclick="goRoute('practice')">💻 Practice</button>`;
+  if (!state.prefs.stealth) {
+    for (const r of state.routes) {
+      html += `<button class="pill ${cur===r.slug?"active":""}" onclick="goRoute('${esc(r.slug)}')">${esc(r.name || "#"+r.slug)}</button>`;
+    }
+  }
+  $("navRoutes").innerHTML = html;
+}
+
+// --- Hash Router ---
+function getHashRoute() {
+  const raw = (location.hash || "").replace(/^#\/?/, "").split("?")[0].trim().toLowerCase();
+  return raw || "practice";
+}
+function goRoute(slug, subtab) {
+  location.hash = "#" + slug;
+  if (slug === "builder" && subtab) showBuilderTab(subtab);
+}
+function handleRoute() {
+  const slug = getHashRoute();
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  renderNav();
+
+  if (slug === "practice") {
+    $("view-practice").classList.add("active");
+    renderProblemList();
+    loadProblem(currentProbId || state.challenges[0]?.id);
+  } else if (slug === "builder") {
+    $("view-builder").classList.add("active");
+    renderBuilder();
+  } else {
+    const custom = state.routes.find(r => r.slug === slug);
+    $("view-custom").classList.add("active");
+    const mount = $("customMount");
+    if (custom) {
+      mount.innerHTML = custom.html || "";
+      if (custom.js?.trim()) {
+        try { new Function("mount", "state", "goRoute", custom.js)(mount, state, goRoute); }
+        catch (err) { mount.innerHTML += `<pre style="color:var(--danger);padding:12px;">JS Error: ${esc(err.message)}</pre>`; }
+      }
+    } else {
+      mount.innerHTML = `<div style="max-width:460px;margin:60px auto;text-align:center;padding:24px;background:var(--panel);border:1px solid var(--border);border-radius:8px;">
+        <h3 style="margin:0 0 8px;">Route <code>#${esc(slug)}</code> does not exist yet</h3>
+        <p style="color:var(--muted);font-size:12px;">Want to turn <code>#${esc(slug)}</code> into your own custom program?</p>
+        <div class="row" style="justify-content:center;">
+          <button onclick="quickCreateRoute('${esc(slug)}')">+ Create #${esc(slug)} Now</button>
+          <button class="sec" onclick="goRoute('practice')">← Practice</button>
+        </div>
+      </div>`;
+    }
+  }
+}
+window.addEventListener("hashchange", handleRoute);
+
+function quickCreateRoute(slug) {
+  goRoute("builder", "routes");
+  newRouteForm();
+  $("rSlug").value = slug;
+  $("rName").value = slug.toUpperCase();
+  $("rHtml").focus();
+}
+
+// --- Practice Arena ---
+function renderProblemList() {
+  $("probSelect").innerHTML = state.challenges.map(c => `<option value="${esc(c.id)}">[${esc(c.tag||"std")}] ${esc(c.title)}</option>`).join("");
+  if (currentProbId) $("probSelect").value = currentProbId;
+}
+$("probSelect").onchange = e => loadProblem(e.target.value);
+
+function loadProblem(id) {
+  const p = state.challenges.find(c => c.id === id) || state.challenges[0];
+  if (!p) { $("probBody").innerHTML = "<p>No challenges yet. Click + Problem to add one.</p>"; return; }
+  currentProbId = p.id;
+  $("probSelect").value = p.id;
+  const bCls = p.diff === "Hard" ? "b-hard" : p.diff === "Medium" ? "b-med" : "b-easy";
+  $("probBody").innerHTML = `
+    <div class="row" style="margin-bottom:6px;">
+      <span class="badge ${bCls}">${esc(p.diff)}</span>
+      <span style="font-size:11px;color:var(--muted);">${esc(p.tag || "contest")} • ID: ${esc(p.id)}</span>
+    </div>
+    <h2 class="prob-title">${esc(p.title)}</h2>
+    <div class="prob-text">${esc(p.desc)}</div>
+    <div class="io-card">
+      <div class="io-card-h"><span>Sample Input</span><button class="sec sm" onclick="copyText(currentProb().sampleIn)">Copy</button></div>
+      <pre>${esc(p.sampleIn)}</pre>
+    </div>
+    <div class="io-card">
+      <div class="io-card-h"><span>Expected Output</span></div>
+      <pre>${esc(p.sampleOut)}</pre>
+    </div>`;
+  loadSavedCode();
+}
+const currentProb = () => state.challenges.find(c => c.id === currentProbId) || state.challenges[0];
+const codeKey = () => `${currentProbId}::${langSelect.value}`;
+
+function loadSavedCode() {
+  codeEditor.value = state.savedCode[codeKey()] ?? TEMPLATES[langSelect.value];
+  updateGutter();
+}
+function saveCurrentCode() {
+  state.savedCode[codeKey()] = codeEditor.value;
+  saveStore(state);
+}
+function insertTemplate() { codeEditor.value = TEMPLATES[langSelect.value]; saveCurrentCode(); updateGutter(); }
+function resetCode() { delete state.savedCode[codeKey()]; loadSavedCode(); saveStore(state); }
+langSelect.onchange = loadSavedCode;
+
+function updateGutter() {
+  const lines = codeEditor.value.split("\n").length;
+  let out = ""; for (let i = 1; i <= lines; i++) out += i + "\n";
+  gutter.textContent = out;
+}
+codeEditor.addEventListener("input", () => { updateGutter(); saveCurrentCode(); });
+codeEditor.addEventListener("scroll", () => { gutter.scrollTop = codeEditor.scrollTop; });
+codeEditor.addEventListener("keydown", e => {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const s = codeEditor.selectionStart, end = codeEditor.selectionEnd;
+    codeEditor.value = codeEditor.value.slice(0, s) + "  " + codeEditor.value.slice(end);
+    codeEditor.selectionStart = codeEditor.selectionEnd = s + 2;
+    updateGutter(); saveCurrentCode();
+  } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault(); runTests(false);
+  }
+});
+
+$("useCustomIn").onchange = e => { $("customInWrap").style.display = e.target.checked ? "block" : "none"; };
+function copyText(t) { navigator.clipboard?.writeText(t || "").catch(()=>{}); }
+
+// Fast Local JS Runner + Optional Codapi Online Runner for Python/C++/Java
+async function execOne(code, lang, stdin) {
+  const t0 = performance.now();
+  if (lang === "javascript") {
+    try {
+      const fn = new Function("input", code + "\nif(typeof solve==='function') return String(solve(input)); return '';");
+      const out = await fn(stdin);
+      return { ok: true, out: String(out ?? "").trim(), ms: Math.round(performance.now() - t0) };
+    } catch (err) {
+      return { ok: false, out: "Runtime Error: " + err.message, ms: Math.round(performance.now() - t0) };
+    }
+  }
+  const map = { python: "python", cpp: "cpp", java: "java" };
+  try {
+    const res = await fetch("https://api.codapi.org/v1/exec", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sandbox: map[lang], command: "run", files: { "": code }, stdin })
+    });
+    const d = await res.json();
+    const ms = Math.round(performance.now() - t0);
+    if (!d.ok) return { ok: false, out: (d.stderr || d.stdout || "Execution failed").trim(), ms };
+    return { ok: true, out: (d.stdout || "").trim(), ms };
+  } catch {
+    return { ok: false, out: "Offline or API blocked. Switch language to JavaScript for instant 0ms offline judging!", ms: 0 };
+  }
+}
+
+async function runTests(isSubmit) {
+  const p = currentProb(), lang = langSelect.value, code = codeEditor.value;
+  const resBox = $("testResults"), meta = $("runMeta");
+  meta.textContent = "Running...";
+  resBox.innerHTML = `<div style="color:var(--muted);">Executing ${esc(lang)}...</div>`;
+
+  if ($("useCustomIn").checked && !isSubmit) {
+    const r = await execOne(code, lang, $("customInBox").value);
+    meta.textContent = `${r.ms} ms`;
+    resBox.innerHTML = `<div class="tc-row ${r.ok?"tc-pass":"tc-fail"}"><span>Custom Output</span><span>${r.ms}ms</span></div><pre>${esc(r.out)}</pre>`;
+    return;
+  }
+
+  const cases = isSubmit && p.tests?.length ? p.tests : [{ in: p.sampleIn, out: p.sampleOut }];
+  let passed = 0, html = "";
+  for (let i = 0; i < cases.length; i++) {
+    const tc = cases[i], r = await execOne(code, lang, tc.in);
+    const match = r.ok && r.out.replace(/\r\n/g,"\n").trim() === String(tc.out).replace(/\r\n/g,"\n").trim();
+    if (match) passed++;
+    html += `<div class="tc-row ${match?"tc-pass":"tc-fail"}">
+      <span>Test #${i+1}: <b>${match ? "PASSED" : "FAILED"}</b></span><span>${r.ms}ms</span>
+    </div>` + (!match ? `<div style="font-size:11px;color:var(--muted);margin:0 0 8px 6px;">Expected: <code>${esc(tc.out)}</code> | Got: <code>${esc(r.out)}</code></div>` : "");
+  }
+  meta.textContent = `${passed}/${cases.length} Passed`;
+  resBox.innerHTML = html;
+}
+
+// --- Builder Logic ---
+function showBuilderTab(tab) {
+  ["routes","challenges","tweaks"].forEach(t => {
+    $("bpanel-"+t).style.display = t === tab ? (t === "tweaks" ? "flex" : "grid") : "none";
+    $("btab-"+t).style.borderColor = t === tab ? "var(--accent)" : "";
+  });
+}
+
+function renderBuilder() {
+  // Routes
+  $("routeList").innerHTML = state.routes.map(r => `
+    <div class="list-item ${editRouteSlug===r.slug?"sel":""}" onclick="selectRouteForm('${esc(r.slug)}')">
+      <div><b>#${esc(r.slug)}</b> <span style="color:var(--muted);">${esc(r.name)}</span></div>
+      <button class="sec sm" onclick="event.stopPropagation();goRoute('${esc(r.slug)}')">Open ↗</button>
+    </div>`).join("") || `<div style="color:var(--muted);font-size:12px;">No custom routes yet.</div>`;
+  if (!editRouteSlug && state.routes[0]) selectRouteForm(state.routes[0].slug, false);
+
+  // Challenges
+  $("chalCount").textContent = state.challenges.length;
+  $("chalList").innerHTML = state.challenges.map(c => `
+    <div class="list-item ${editChalId===c.id?"sel":""}" onclick="selectChalForm('${esc(c.id)}')">
+      <div><b>${esc(c.title)}</b> <span style="color:var(--muted);">(${esc(c.diff)})</span></div>
+      <span style="font-size:11px;color:var(--muted);">${esc(c.tag||"")}</span>
+    </div>`).join("");
+  if (!editChalId && state.challenges[0]) selectChalForm(state.challenges[0].id, false);
+
+  // Tweaks
+  const p = state.prefs;
+  $("tTitle").value = p.title; $("tTheme").value = p.theme; $("tAccent").value = p.accent;
+  $("tStealth").checked = !!p.stealth; $("tTimer").checked = p.showTimer !== false;
+  $("tCss").value = p.css || ""; $("tJs").value = p.js || "";
+}
+
+function selectRouteForm(slug, rerender = true) {
+  const r = state.routes.find(x => x.slug === slug); if (!r) return;
+  editRouteSlug = r.slug; $("routeFormTitle").textContent = "Edit #" + r.slug;
+  $("rSlug").value = r.slug; $("rName").value = r.name; $("rHtml").value = r.html; $("rJs").value = r.js;
+  if (rerender) renderBuilder();
+}
+function newRouteForm() {
+  editRouteSlug = null; $("routeFormTitle").textContent = "Create New Custom #Route";
+  $("rSlug").value = ""; $("rName").value = "";
+  $("rHtml").value = `<div style="padding:20px;">\n  <h2>My Custom App</h2>\n  <button id="myBtn">Click Me</button>\n</div>`;
+  $("rJs").value = `mount.querySelector("#myBtn").onclick = () => alert("Works!");`;
+}
+function saveRoute() {
+  const slug = $("rSlug").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!slug || slug === "practice" || slug === "builder") return alert("Pick a valid slug (not 'practice' or 'builder').");
+  const obj = { slug, name: $("rName").value.trim() || "#"+slug, html: $("rHtml").value, js: $("rJs").value };
+  const idx = state.routes.findIndex(r => r.slug === (editRouteSlug || slug));
+  if (idx >= 0) state.routes[idx] = obj; else state.routes.push(obj);
+  editRouteSlug = slug; saveStore(state); renderNav(); renderBuilder();
+}
+function openEditingRoute() { if ($("rSlug").value.trim()) { saveRoute(); goRoute(editRouteSlug); } }
+function deleteRoute() {
+  if (!editRouteSlug) return;
+  state.routes = state.routes.filter(r => r.slug !== editRouteSlug);
+  editRouteSlug = null; saveStore(state); renderNav(); renderBuilder(); newRouteForm();
+}
+
+function selectChalForm(id, rerender = true) {
+  const c = state.challenges.find(x => x.id === id); if (!c) return;
+  editChalId = c.id; $("chalFormTitle").textContent = "Edit Challenge";
+  $("cTitle").value = c.title; $("cDiff").value = c.diff; $("cTag").value = c.tag || "";
+  $("cDesc").value = c.desc; $("cIn").value = c.sampleIn; $("cOut").value = c.sampleOut;
+  $("cTests").value = JSON.stringify(c.tests || []);
+  if (rerender) renderBuilder();
+}
+function newChallengeForm() {
+  editChalId = null; $("chalFormTitle").textContent = "Add Teacher Challenge";
+  $("cTitle").value = ""; $("cDiff").value = "Easy"; $("cTag").value = "school20-m";
+  $("cDesc").value = ""; $("cIn").value = ""; $("cOut").value = ""; $("cTests").value = "[]";
+}
+function saveChallenge() {
+  const title = $("cTitle").value.trim(); if (!title) return alert("Enter a challenge title.");
+  let tests = [];
+  try { tests = JSON.parse($("cTests").value || "[]"); } catch { return alert("Test cases must be valid JSON."); }
+  const id = editChalId || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24) + "-" + Math.floor(Math.random()*99);
+  const obj = { id, title, diff: $("cDiff").value, tag: $("cTag").value.trim(), desc: $("cDesc").value, sampleIn: $("cIn").value, sampleOut: $("cOut").value, tests };
+  const idx = state.challenges.findIndex(c => c.id === editChalId);
+  if (idx >= 0) state.challenges[idx] = obj; else state.challenges.push(obj);
+  editChalId = currentProbId = id; saveStore(state); renderBuilder();
+}
+function deleteChallenge() {
+  if (!editChalId || state.challenges.length <= 1) return alert("Keep at least 1 challenge.");
+  state.challenges = state.challenges.filter(c => c.id !== editChalId);
+  editChalId = null; currentProbId = state.challenges[0].id; saveStore(state); renderBuilder();
+}
+
+function saveTweaks() {
+  state.prefs = {
+    title: $("tTitle").value.trim() || "HackerRank Lite", theme: $("tTheme").value, accent: $("tAccent").value,
+    stealth: $("tStealth").checked, showTimer: $("tTimer").checked, css: $("tCss").value, js: $("tJs").value
+  };
+  saveStore(state); applyPrefs(true);
+}
+function factoryReset() {
+  if (!confirm("Reset all custom routes, challenges, and tweaks to defaults?")) return;
+  state = structuredClone(DEFAULT_STATE); saveStore(state); applyPrefs(); handleRoute();
+}
+function exportAll() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "hr-lite-backup.json"; a.click();
+}
+function importAll() {
+  const raw = prompt("Paste exported HR Lite JSON:");
+  if (!raw) return;
+  try { const d = JSON.parse(raw); if (d.challenges && d.routes) { state = d; saveStore(state); applyPrefs(true); handleRoute(); } }
+  catch { alert("Invalid JSON."); }
+}
+
+// --- Stopwatch ---
+let swSec = 0, swIv = null;
+const drawSw = () => $("timerChip").textContent = String(Math.floor(swSec/60)).padStart(2,"0")+":"+String(swSec%60).padStart(2,"0");
+$("timerChip").onclick = () => { if (swIv) { clearInterval(swIv); swIv = null; } else swIv = setInterval(() => { swSec++; drawSw(); }, 1000); };
+$("timerChip").ondblclick = () => { clearInterval(swIv); swIv = null; swSec = 0; drawSw(); };
+
+// --- Quick Jump Palette (Ctrl+K) ---
+function openPalette() { $("paletteBg").classList.add("open"); $("paletteInput").value = ""; renderPalette(""); $("paletteInput").focus(); }
+function closePalette() { $("paletteBg").classList.remove("open"); }
+function renderPalette(q) {
+  q = q.trim().toLowerCase();
+  const items = [
+    { label: "#practice — Coding Arena", act: () => goRoute("practice") },
+    { label: "#builder — Live Feature & Route Editor", act: () => goRoute("builder") },
+    ...state.routes.map(r => ({ label: `#${r.slug} — ${r.name}`, act: () => goRoute(r.slug) })),
+    ...state.challenges.map(c => ({ label: `📘 ${c.title} [${c.diff}]`, act: () => { currentProbId = c.id; goRoute("practice"); } }))
+  ].filter(x => !q || x.label.toLowerCase().includes(q));
+  $("paletteList").innerHTML = items.map((x, i) => `<div class="modal-opt" data-i="${i}">${esc(x.label)}</div>`).join("") ||
+    `<div class="modal-opt" onclick="quickCreateRoute('${esc(q.replace(/^#/,''))}')">+ Create new route #${esc(q.replace(/^#/,''))}</div>`;
+  $("paletteList").querySelectorAll("[data-i]").forEach(el => el.onclick = () => { closePalette(); items[+el.dataset.i].act(); });
+}
+$("paletteInput").oninput = e => renderPalette(e.target.value);
+$("paletteInput").onkeydown = e => {
+  if (e.key === "Escape") closePalette();
+  if (e.key === "Enter") { const first = $("paletteList").querySelector(".modal-opt"); if (first) first.click(); }
+};
+
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+  else if (e.altKey && e.key.toLowerCase() === "h") { e.preventDefault(); goRoute("practice"); }
+  else if (e.altKey && e.key.toLowerCase() === "e") { e.preventDefault(); goRoute("builder"); }
+});
+
+// --- Boot ---
+applyPrefs(true);
+showBuilderTab("routes");
+handleRoute();
+</script>
+</body>
+</html>
